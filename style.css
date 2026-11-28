@@ -233,6 +233,46 @@ nav button.on .ic{background:var(--pri2)}
 .leg .dash{display:inline-block;width:16px;height:0;border-top:2px dashed var(--mut);margin-right:5px;vertical-align:3px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
 #lb img{max-width:100%;max-height:100%;border-radius:12px}
+
+/* ===== TEMA 2.2 : terang, segar, "Petani Milenial" ===== */
+:root{--bg:#f4f8f5;--pri:#12994a;--pri2:#e5f6ea;--pri3:#0b6b33;--line:#e3ece6;--g1:#25b858;--g2:#0e9444;--c1:#12994a}
+header{display:block;background:var(--bg);color:var(--tx);box-shadow:none;border-radius:0;padding:10px 14px 6px;padding-top:calc(10px + env(safe-area-inset-top))}
+body[data-r=home] header{border-radius:0}
+.hb{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:7px;font-size:20px;white-space:nowrap;font-weight:800;letter-spacing:-.3px;cursor:pointer;color:var(--tx);min-width:0}
+.brand b{color:var(--pri)}
+.brand .lg{width:30px;height:28px;flex:0 0 auto}
+header .wpill{display:flex;align-items:center;gap:7px;width:auto;height:auto;min-width:0;border-radius:26px;padding:6px 14px 6px 10px;background:var(--card);color:var(--tx);box-shadow:var(--sh);font:inherit;text-align:left;border:0}
+.wpill .wi{font-size:26px;line-height:1}
+.wpill b{display:block;font-size:17px;line-height:1.1}
+.wpill small{display:block;white-space:nowrap;font-size:11px;color:var(--mut);line-height:1.1}
+.hrow{display:flex;gap:8px;align-items:center;margin-top:9px}
+body[data-nol="1"] .hrow{display:none}
+header select{flex:1;min-width:0;background:var(--card);color:var(--tx);border:1px solid var(--line);box-shadow:var(--sh);border-radius:24px;padding:9px 14px;font-weight:600}
+header select option{color:#18271a}
+header .hrow button{width:38px;height:38px;border-radius:50%;background:var(--pri2);color:var(--pri3);padding:0;border:0;font-size:17px;display:flex;align-items:center;justify-content:center}
+.hh{background:none;color:var(--tx);margin:0;padding:6px 4px 12px;border-radius:0}
+.hh .gr{font-size:21px}
+.hh .dt{opacity:1;color:var(--mut)}
+.wxc{margin:0 0 14px}
+.btn{background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:0 6px 14px rgba(18,153,74,.28)}
+.btn.sec{background:var(--pri2);color:var(--pri3);box-shadow:none}
+.btn.cta{position:relative}
+.btn .chev{position:absolute;right:16px;font-size:20px;opacity:.95}
+.wel{position:relative;overflow:hidden;padding:20px 18px 18px}
+.wel .scene{position:absolute;top:92px;right:0;width:64%;height:190px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 45%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 45%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-composite:intersect;pointer-events:none}
+.wel .scene svg{width:100%;height:100%;display:block}
+.wel .tx{position:relative;z-index:1}
+.wel .t1{font-size:23px;font-weight:700;line-height:1.15}
+.wel .t2{font-size:30px;font-weight:800;line-height:1.1;color:var(--pri);letter-spacing:-.5px}
+.wel p{max-width:54%;margin:10px 0 0;font-size:13.5px;color:var(--mut)}
+.wel .bt{position:relative;z-index:1;margin-top:70px}
+.wel .btn{margin-top:10px}
+nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));border-radius:28px;padding:6px 4px 8px;background:var(--card);box-shadow:0 8px 28px rgba(10,80,40,.16)}
+nav button{position:relative}
+nav button.on::after{content:"";position:absolute;left:50%;bottom:-3px;width:30px;height:3px;margin-left:-15px;border-radius:3px;background:var(--pri)}
+body{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+#toast{bottom:104px}
 @media print{
  header,nav,.noprint,#toast,#modal{display:none!important}
  body{background:#fff;color:#000;padding:0}

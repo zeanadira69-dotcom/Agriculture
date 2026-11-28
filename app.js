@@ -1421,12 +1421,12 @@ function checkReminders(){
   S.reminders.forEach(r=>{
     if(r.done||!isDate(r.tgl))return;
     const d=dueAt(r).getTime();
-    if(d<=now&&(!r.lastFired||r.lastFired<d)){r.lastFired=now;ch=true;toast('🔔 '+r.judul);sysNotify('Pono Tani — '+r.judul,r.jenis+(r.jam?' · '+r.jam:''));safe(()=>navigator.vibrate&&navigator.vibrate(200))}
+    if(d<=now&&(!r.lastFired||r.lastFired<d)){r.lastFired=now;ch=true;toast('🔔 '+r.judul);sysNotify('Petani Milenial — '+r.judul,r.jenis+(r.jam?' · '+r.jam:''));safe(()=>navigator.vibrate&&navigator.vibrate(200))}
   });
   const n=S.settings.notif,T=iso(todayD()),s=cur();
   if(n.digest&&n.lastDigest!==T&&new Date().getHours()>=(+n.hour||6)&&s){
     const k=events(s).filter(e=>e.date.getTime()===todayD().getTime()&&!s.done[e.id]).length;
-    n.lastDigest=T;ch=true;const m=k?`${k} tugas hari ini di ${s.nama}`:`Tidak ada tugas terjadwal hari ini di ${s.nama}`;toast('📅 '+m);sysNotify('Pono Tani',m);
+    n.lastDigest=T;ch=true;const m=k?`${k} tugas hari ini di ${s.nama}`:`Tidak ada tugas terjadwal hari ini di ${s.nama}`;toast('📅 '+m);sysNotify('Petani Milenial',m);
   }
   if(ch){save();if(['home','rem'].includes(route))render()}
 }
@@ -1470,7 +1470,7 @@ function repPart(s,k){
   return'';
 }
 function repHTML(s,k){
-  const head=`<div class="card"><h2>Pono Tani — ${esc(s.nama)}</h2><div class="mut sm">${esc(s.varietas||'Padi')} · ${nf(s.luas)} m² · tanam ${fds(s.tanggal)} · ${s.lahan==='irigasi'?'irigasi':'tadah hujan'} · dicetak ${fd(new Date())}</div></div>`;
+  const head=`<div class="card"><h2>Petani Milenial — ${esc(s.nama)}</h2><div class="mut sm">${esc(s.varietas||'Padi')} · ${nf(s.luas)} m² · tanam ${fds(s.tanggal)} · ${s.lahan==='irigasi'?'irigasi':'tadah hujan'} · dicetak ${fd(new Date())}</div></div>`;
   return head+(k==='semua'?['biaya','pupuk','semprot','tumbuh','panen','laba'].map(x=>repPart(s,x)).join(''):repPart(s,k));
 }
 function vRep(s){
@@ -1486,7 +1486,7 @@ function photoIds(){const ids=new Set();S.seasons.forEach(s=>{s.obs.forEach(o=>o
 async function exportData(withPhotos){
   const out=JSON.parse(JSON.stringify(S));out.app='pono-tani';out.exportedAt=new Date().toISOString();out.catatan='API key tidak pernah disertakan dalam backup.';
   if(withPhotos){out.photos={};for(const id of photoIds()){const d=await getPhoto(id).catch(()=>null);if(d)out.photos[id]=d}}
-  download(`pono-tani-backup-${iso(todayD())}${withPhotos?'-foto':''}.json`,JSON.stringify(out));
+  download(`petani-milenial-backup-${iso(todayD())}${withPhotos?'-foto':''}.json`,JSON.stringify(out));
   toast('Backup diunduh'+(withPhotos?' (dengan foto)':''));
 }
 let IMP=null;
@@ -1495,7 +1495,7 @@ function importFile(file){
   r.onerror=()=>toast('Gagal membaca file');
   r.onload=()=>{
     let d;try{d=JSON.parse(r.result)}catch(e){return toast('File bukan JSON yang valid')}
-    if(!d||!Array.isArray(d.seasons))return toast('Bukan file backup Pono Tani (tidak ada data lahan)');
+    if(!d||!Array.isArray(d.seasons))return toast('Bukan file backup Petani Milenial / Pono Tani (tidak ada data lahan)');
     IMP=d;
     const ph=d.photos?Object.keys(d.photos).length:0;
     openInfo(`<h2>Impor backup</h2><div class="kv">Berisi <b>${d.seasons.length}</b> lahan/musim, <b>${(d.stock||[]).length}</b> barang stok${ph?`, <b>${ph}</b> foto`:''}.</div>
@@ -1549,7 +1549,7 @@ function vSet(){
   <button class="btn sec" data-a="persist">🛡 Minta penyimpanan permanen</button>
   ${safe(()=>localStorage.getItem(BAK))?`<button class="btn sec" data-a="restoreOld">↩ Pulihkan salinan data sebelum upgrade ke 2.0</button>`:''}
   <div class="mut sm" id="stInfo" style="margin-top:8px"></div></div>
-  <div class="card mut sm">Pono Tani 2.0 · versi data ${S.ver} · satu file HTML, offline-first.</div>`;
+  <div class="card mut sm">Petani Milenial (dulu Pono Tani) · versi data ${S.ver} · satu file HTML, offline-first.</div>`;
 }
 function renderSet(){if(route==='set')render()}
 
@@ -1574,13 +1574,17 @@ function openSeasonForm(edit){
     }});
 }
 const vEmpty=()=>{
-  const h=new Date().getHours(),gr=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
-  const dt=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const ft=[['📋','Jadwal perawatan otomatis dari tanggal tanam'],['📈','Grafik tinggi & anakan dari catatanmu'],['🧪','Kalkulator pupuk & catatan obat'],['🌦','Cuaca lahan & pengingat']];
-  return`<div class="hh"><div class="gr">${gr} 🌾</div><div class="dt">${dt}</div></div>
-  <div class="wxc" style="margin-top:-50px"><div style="font-size:42px;line-height:1">🌱</div><h2 style="margin:6px 0 4px">Mulai dari lahan pertamamu</h2><div class="mut">Masukkan tanggal tanam (atau tanggal semai untuk tadah hujan). Sisanya otomatis.</div><button class="btn cta" data-a="seasonNew"><i>＋</i>Tambah lahan</button><button class="btn sec cta" data-a="go" data-r="set">⚙️ Impor backup / pengaturan</button></div>
+  return`<div class="card wel"><div class="scene"><svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3fa"/><stop offset="1" stop-color="#eef8fd"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd05a"/><stop offset="1" stop-color="#3f9d2c"/></linearGradient></defs><rect width="300" height="180" fill="url(#sk)"/><ellipse cx="70" cy="40" rx="34" ry="10" fill="#fff" opacity=".9"/><ellipse cx="95" cy="34" rx="22" ry="9" fill="#fff" opacity=".9"/><ellipse cx="250" cy="70" rx="28" ry="8" fill="#fff" opacity=".7"/><path d="M40 112 L130 58 Q150 48 172 60 L270 112Z" fill="#6aa17c"/><path d="M100 112 L170 70 Q185 64 200 72 L300 112Z" fill="#86b894"/><g fill="#2f8f3a"><circle cx="228" cy="100" r="9"/><circle cx="246" cy="96" r="12"/><circle cx="268" cy="98" r="10"/><circle cx="288" cy="94" r="13"/><circle cx="206" cy="104" r="7"/></g><path d="M0 108 H300 V180 H0Z" fill="url(#fl)"/><g stroke="#2d7d22" stroke-width="1.6" opacity=".55" fill="none"><path d="M150 108 L-20 180"/><path d="M150 108 L40 180"/><path d="M150 108 L110 180"/><path d="M150 108 L170 180"/><path d="M150 108 L240 180"/><path d="M150 108 L320 180"/></g><g transform="translate(150 70) scale(.8)"><ellipse cx="38" cy="9" rx="30" ry="2.6" fill="#555"/><ellipse cx="-4" cy="6" rx="14" ry="2.4" fill="#666"/><ellipse cx="80" cy="6" rx="14" ry="2.4" fill="#666"/><path d="M12 10 L32 16M64 10 L44 16" stroke="#444" stroke-width="2.4"/><rect x="26" y="14" width="24" height="12" rx="6" fill="#e9edf0" stroke="#555" stroke-width="1.4"/><circle cx="38" cy="30" r="4" fill="#333"/><path d="M28 28 L24 36M48 28 L52 36" stroke="#444" stroke-width="2"/></g></svg></div><div class="tx"><div class="t1">Selamat datang di</div><div class="t2">Petani Milenial 🌱</div><p>Buat lahan / musim tanam pertama. Masukkan tanggal tanam, nanti jadwal perawatan, grafik, kalkulator pupuk, stok, dan cuaca bekerja untuk lahan itu.</p></div>
+  <div class="bt"><button class="btn cta" data-a="seasonNew"><i>＋</i>Tambah lahan<span class="chev">›</span></button><button class="btn sec cta" data-a="go" data-r="set"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0b6b33" d="M6.5 19A4.5 4.5 0 0 1 6 10.03a6 6 0 0 1 11.6-.9A4.5 4.5 0 0 1 17.5 19z"/><path fill="#fff" d="M12 9.5l-3.6 3.6h2.6V17h2v-3.9h2.6z"/></svg>Impor backup / pengaturan</button></div></div>
   <h3 class="sec">Yang kamu dapat</h3><div class="card">${ft.map(f=>`<div class="note"><div class="nth">${f[0]}</div><div class="nb" style="align-self:center"><div class="nt">${f[1]}</div></div></div>`).join('')}</div>`;
 };
+function hdrWx(s){
+  const el=$('#hw');if(!el)return;const w=s&&S.wx[s.id];
+  if(w&&w.cur&&w.cur.temperature_2m!=null){const wi=w.cur.weather_code!=null?WMO(w.cur.weather_code):['🌡️',''];el.innerHTML=`<span class="wi">${wi[0]}</span><span><b>${Math.round(w.cur.temperature_2m)}°C</b><small>${wi[1]||'Cuaca'}</small></span>`}
+  else el.innerHTML=`<span class="wi">🌤️</span><span><b>Cuaca</b><small>cek sekarang</small></span>`;
+}
+
 const NEEDS=new Set(['home','sched','grow','log','water','money','journal','rep','wx']);
 const VIEWS={home:vHome,sched:vSched,grow:vGrow,diag:vDiag,menu:vMenu,log:vLog,calc:vCalc,stock:vStock,wx:vWx,water:vWater,money:vMoney,journal:vJournal,rem:vRem,rep:vRep,set:vSet,guide:vGuide,help:vHelp,aiprint:vAIPrint};
 const NAVR={home:'home',sched:'sched',grow:'grow',diag:'diag',aiprint:'diag'};
@@ -1589,7 +1593,7 @@ function render(){
   const sel=$('#sel'),s=cur();
   sel.innerHTML=S.seasons.map(x=>`<option value="${x.id}">${esc(x.nama)}${x.musim?' · '+esc(x.musim):''}</option>`).join('')||'<option>Belum ada lahan</option>';
   if(s)sel.value=s.id;
-  document.body.dataset.r=route;
+  document.body.dataset.r=route;document.body.dataset.nol=s?'':'1';hdrWx(s);
   const nr=NAVR[route]||'menu';
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.r===nr));
   let html;
