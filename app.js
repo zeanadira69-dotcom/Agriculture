@@ -1549,6 +1549,10 @@ function vSet(){
   <button class="btn sec" data-a="persist">🛡 Minta penyimpanan permanen</button>
   ${safe(()=>localStorage.getItem(BAK))?`<button class="btn sec" data-a="restoreOld">↩ Pulihkan salinan data sebelum upgrade ke 2.0</button>`:''}
   <div class="mut sm" id="stInfo" style="margin-top:8px"></div></div>
+  <h3 class="sec">Hapus data</h3>
+  <div class="card"><div class="mut sm" style="margin-bottom:8px">Sebaiknya simpan cadangan dulu (tombol Ekspor di atas). Data yang dihapus tidak bisa dikembalikan.</div>
+  ${cur()?`<button class="btn del cta" data-a="seasonDel">🗑 Hapus sawah ini: ${esc(cur().nama)}</button>`:''}
+  <button class="btn del cta" data-a="wipeAll">⚠️ Hapus SEMUA data di HP ini</button></div>
   <div class="card mut sm">Petani Milenial (dulu Pono Tani) · versi data ${S.ver} · satu file HTML, offline-first.</div>`;
 }
 function renderSet(){if(route==='set')render()}
@@ -1674,7 +1678,15 @@ function openPanenEz(){
     {n:'tgl',l:'Tanggal panen (boleh kosong)',t:'date'},{n:'kg',l:'Dapat berapa kg gabah?',t:'number',min:0},{n:'harga',l:'Dijual berapa rupiah per kg?',t:'number',min:0}],submit:'Simpan',
     onSave:x=>{s.harvest=Object.assign({},h,{tgl:x.tgl||'',kg:x.kg||0,harga:x.harga||0});save();render();toast('Tersimpan ✔')}});
 }
-const EZV={home:vHomeEz,sched:vSchedEz,grow:vGrowEz,diag:vDiagEz,money:vMoneyEz,menu:vMenuEz,help:vHelpEz};
+function vSetEz(){
+  return pageHead('⚙️ Simpan & Pindah Data')+`<div class="card"><h2>Tampilan</h2><label class="mut sm">Model tampilan</label><select data-a="modeSel" style="margin-bottom:8px"><option value="mudah" selected>Mudah (bahasa sehari-hari)</option><option value="lengkap">Lengkap (grafik, kalkulator, AI)</option></select><label class="mut sm">Warna layar</label><select data-a="theme">${[['auto','Ikuti pengaturan HP'],['light','Terang'],['dark','Gelap']].map(o=>`<option value="${o[0]}" ${S.settings.theme===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+  <h3 class="sec">Cadangan data</h3><div class="card"><div class="mut" style="margin-bottom:8px">Semua catatan tersimpan di HP ini saja. Simpan cadangan sesekali supaya aman kalau HP hilang atau diganti.</div>
+  <button class="btn cta" data-a="export" data-ph="1">⬇ Simpan cadangan (dengan foto)</button><button class="btn sec cta" data-a="export" data-ph="0">⬇ Simpan cadangan (tanpa foto, lebih kecil)</button>
+  <button class="btn sec cta" data-a="importPick">⬆ Pulihkan dari file cadangan</button><input type="file" id="impFile" accept=".json,application/json" hidden><div class="mut sm" id="stInfo" style="margin-top:8px"></div></div>
+  <h3 class="sec">Hapus data</h3><div class="card"><div class="mut" style="margin-bottom:8px">Simpan cadangan dulu kalau ragu. Data yang dihapus tidak bisa dikembalikan.</div>
+  ${cur()?`<button class="btn del cta" data-a="seasonDel">🗑 Hapus sawah ini: ${esc(cur().nama)}</button>`:''}<button class="btn del cta" data-a="wipeAll">⚠️ Hapus SEMUA data di HP ini</button></div>`;
+}
+const EZV={set:vSetEz,home:vHomeEz,sched:vSchedEz,grow:vGrowEz,diag:vDiagEz,money:vMoneyEz,menu:vMenuEz,help:vHelpEz};
 const NAVL={ez:{home:'Beranda',sched:'Kerjaan',grow:'Kondisi',diag:'Padi Sakit?',menu:'Lainnya'},full:{home:'Beranda',sched:'Jadwal',grow:'Tumbuh',diag:'Diagnosa',menu:'Menu'}};
 
 /* =====================================================================
@@ -1752,6 +1764,14 @@ const ACT={
     const ids=[];s.obs.forEach(o=>o.foto&&ids.push(o.foto));s.jurnal.forEach(o=>o.foto&&ids.push(o.foto));s.diag.forEach(d=>(d.photos||[]).forEach(i=>ids.push(i)));
     ids.forEach(i=>delPhoto(i).catch(()=>{}));
     S.seasons=S.seasons.filter(x=>x.id!==s.id);S.active=S.seasons[0]?S.seasons[0].id:null;AIS=null;save();closeSheet();render();toast('Lahan dihapus');
+  },
+  wipeAll(){
+    if(!confirm('Hapus SEMUA data (semua sawah, catatan, foto, uang, stok, pengingat) di HP ini? Tidak bisa dibatalkan.'))return;
+    const w=prompt('Untuk memastikan, ketik kata HAPUS lalu tekan OK:');
+    if(!w||w.trim().toUpperCase()!=='HAPUS'){toast('Dibatalkan, data aman');return}
+    ['pono-tani-v1',BAK,'pono-tani-v1-sebelum-impor','pono-tani-v1-rusak','pono-tani-keys-v1'].forEach(k=>safe(()=>localStorage.removeItem(k)));
+    const done=()=>{toast('Semua data dihapus');setTimeout(()=>location.reload(),600)};
+    try{const r=indexedDB.deleteDatabase('pono-tani-db');r.onsuccess=r.onerror=r.onblocked=done}catch(e){done()}
   },
   q(el){
     const q=el.dataset.q;

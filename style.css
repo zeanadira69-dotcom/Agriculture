@@ -160,7 +160,7 @@ h3.sec.od{color:var(--warn)}
 .pg .back{border:0;box-shadow:var(--sh);border-radius:50%;width:38px;height:38px;padding:0}
 .btn{border-radius:26px;padding:13px 16px;background:linear-gradient(160deg,var(--g1),var(--g2))}
 .btn.sec{background:var(--pri2);color:var(--pri3)}
-.btn.del{background:transparent}
+.btn.del{background:transparent;color:var(--warn);box-shadow:none;border:1.5px solid var(--warn)}
 .btn.sm{border-radius:20px}
 .chip{border-radius:20px}
 button.chip{border:0;box-shadow:var(--sh)}
