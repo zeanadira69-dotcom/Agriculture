@@ -639,7 +639,7 @@ function wxCard(s){
   const wr=wxWarn(w,s)[0],tm=new Date(w.ts),same=tm.toDateString()===new Date().toDateString();
   const note=wr?`<div class="wnote ${wr[0]==='bad'?'bad':''}">${wr[1]}</div>`:`<div class="wnote">Tidak ada peringatan dari ambang sederhana aplikasi (bukan peringatan resmi BMKG).</div>`;
   return`<div class="wxc" data-a="go" data-r="wx"><div class="wxt"><div><div class="wl">📍 ${place}</div><div class="wtemp">${t}</div><div class="mut sm">${hl}</div></div><div class="wic">${wi[0]}<small>${wi[1]}</small></div></div>
-  <div class="wxg"><div>Kelembapan<b>${c.relative_humidity_2m!=null?c.relative_humidity_2m+'%':'—'}</b></div><div>Hujan kini<b>${c.precipitation!=null?c.precipitation+' mm':'—'}</b></div><div>Peluang hujan<b>${pp}</b></div><div>Angin<b>${c.wind_speed_10m!=null?c.wind_speed_10m+' km/j':'—'}</b></div></div>${sun}${note}
+  <div class="wxg">${EZ()?`<div style="grid-column:1/-1;font-size:14px;color:var(--tx)">${pp!=='—'?`Peluang hujan hari ini <b>${pp}</b>`:''}${d.precipitation_sum&&d.precipitation_sum[0]!=null?` · kira-kira <b>${nf(d.precipitation_sum[0],1)} mm</b>`:''}</div>`:`<div>Kelembapan<b>${c.relative_humidity_2m!=null?c.relative_humidity_2m+'%':'—'}</b></div><div>Hujan kini<b>${c.precipitation!=null?c.precipitation+' mm':'—'}</b></div><div>Peluang hujan<b>${pp}</b></div><div>Angin<b>${c.wind_speed_10m!=null?c.wind_speed_10m+' km/j':'—'}</b></div>`}</div>${EZ()?'':sun}${note}
   <div class="mut sm" style="margin-top:6px">Diambil ${same?'hari ini':fds(iso(tm))} ${tm.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} · Open-Meteo</div></div>`;
 }
 function noteOf(k,x){
@@ -648,7 +648,7 @@ function noteOf(k,x){
 }
 function noteRow(n,s,act){
   const go=act?'':` data-a="go" data-r="${n.k==='obs'?'grow':'journal'}"${n.k==='obs'?' data-sub="data"':''}`;
-  return`<div class="note${act?'':' lk'}"${go}><div class="nth">${n.foto?`<img class="zm" data-ph="${esc(n.foto)}" alt="foto">`:n.ic}</div><div class="nb"><div class="nd">${fds(n.tgl)} · HST ${hstOf(s,n.tgl)}</div><div class="nt">${esc(n.t)}</div>${n.sub?`<div class="nx">${esc(n.sub)}</div>`:''}${n.extra?`<div class="nx">${esc(n.extra)}</div>`:''}</div>${act?`<div class="r"><button class="ed" data-a="edit" data-k="${n.k}" data-id="${n.x.id}" aria-label="ubah">✎</button><button class="x" data-a="del" data-k="${n.k}" data-id="${n.x.id}" aria-label="hapus">✕</button></div>`:''}</div>`;
+  return`<div class="note${act?'':' lk'}"${go}><div class="nth">${n.foto?`<img class="zm" data-ph="${esc(n.foto)}" alt="foto">`:n.ic}</div><div class="nb"><div class="nd">${fds(n.tgl)} · ${EZ()?`umur padi ${hstOf(s,n.tgl)} hari`:`HST ${hstOf(s,n.tgl)}`}</div><div class="nt">${esc(n.t)}</div>${n.sub?`<div class="nx">${esc(n.sub)}</div>`:''}${n.extra?`<div class="nx">${esc(n.extra)}</div>`:''}</div>${act?`<div class="r"><button class="ed" data-a="edit" data-k="${n.k}" data-id="${n.x.id}" aria-label="ubah">✎</button><button class="x" data-a="del" data-k="${n.k}" data-id="${n.x.id}" aria-label="hapus">✕</button></div>`:''}</div>`;
 }
 function notesHome(s){
   const L=s.jurnal.map(x=>noteOf('jurnal',x)).concat(s.obs.map(x=>noteOf('obs',x))).filter(n=>isDate(n.tgl)).sort((a,b)=>b.tgl.localeCompare(a.tgl)).slice(0,3);
@@ -1534,7 +1534,7 @@ function aiProvSet(p){
 }
 function vSet(){
   const n=S.ai.counts;
-  return pageHead('⚙️ Pengaturan & AI')+`<div class="card"><h2>Tampilan</h2><select data-a="theme">${[['auto','Ikuti pengaturan HP'],['light','Terang'],['dark','Gelap']].map(o=>`<option value="${o[0]}" ${S.settings.theme===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+  return pageHead('⚙️ Pengaturan & AI')+`<div class="card"><h2>Tampilan</h2><label class="mut sm">Model tampilan</label><select data-a="modeSel" style="margin-bottom:8px"><option value="mudah" ${EZ()?'selected':''}>Mudah (bahasa sehari-hari)</option><option value="lengkap" ${EZ()?'':'selected'}>Lengkap (grafik, kalkulator, AI)</option></select><label class="mut sm">Warna</label><select data-a="theme">${[['auto','Ikuti pengaturan HP'],['light','Terang'],['dark','Gelap']].map(o=>`<option value="${o[0]}" ${S.settings.theme===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
   <h3 class="sec">Analisa AI (Grok + Gemini)</h3>
   <div class="alert"><b>Keamanan API key.</b> Aplikasi ini tidak punya server, jadi key dipakai langsung dari browser kamu ke provider resminya (xAI / Google) dan tidak dikirim ke pihak lain. Key <b>tidak</b> ditulis di file HTML, <b>tidak</b> ikut backup, tidak masuk log. Pilihan paling aman: biarkan <b>tidak</b> dicentang “Simpan di perangkat” — key hidup di memori dan hilang saat halaman ditutup. Bila dicentang, key tersimpan di localStorage browser <b>tanpa enkripsi</b> dan bisa dibaca orang yang memegang HP ini atau skrip berbahaya. Untuk penyimpanan yang benar-benar aman, pakai proxy (di bawah).</div>
   ${aiProvSet('grok')}${aiProvSet('gemini')}
@@ -1554,21 +1554,145 @@ function vSet(){
 function renderSet(){if(route==='set')render()}
 
 /* =====================================================================
+   MODE MUDAH (bawaan) — bahasa sehari-hari, tombol besar, tanpa istilah teknis.
+   Mode Lengkap tetap ada: Menu → "Tampilan Lengkap".
+   ===================================================================== */
+const EZ=()=>S.settings.mode!=='lengkap';
+const PHEZ=['Menyemai benih','Baru tanam','Padi tumbuh daun','Padi beranak (anakan bertambah)','Padi bunting (malai terbentuk)','Padi berbunga','Bulir padi terisi','Padi menguning','Waktunya panen'];
+const plain=t=>String(t).replace(/\(?HST\s*(\d+(?:\s*[–-]\s*\d+)?)\)?/g,(m,a)=>(m[0]==='('?'(':'')+'umur '+a+' hari'+(m[0]==='('?')':'')).replace(/\bfase\b/gi,'tahap').replace(/\bvegetatif\b/gi,'tumbuh daun');
+const dayWord=(d)=>d===0?'Hari ini':d===1?'Besok':d===-1?'Kemarin':d>0?`${d} hari lagi`:`terlambat ${-d} hari`;
+function evEz(e,s){
+  const T=todayD(),done=!!s.done[e.id],dd=diff(e.date,T);
+  const dose=(e.dose||[]).map(([n,k])=>`<div class="dose">Kira-kira butuh <b>${kg1(k*s.luas/10000)} kg</b> ${esc(n)} untuk sawahmu (${nf(s.luas)} m²)</div>`).join('');
+  return`<div class="ev ez t-${e.type} ${done?'done':''} ${!done&&dd<0?'late':''}"><label class="chk"><input type="checkbox" data-done="${e.id}" ${done?'checked':''} aria-label="sudah dikerjakan"></label><div><div class="evt">${plain(esc(e.t))}</div><div class="evm">${done?'✅ Sudah dikerjakan':`<b>${dayWord(dd)}</b> · ${fd(e.date)}`}</div><div class="evd">${plain(esc(e.d))}</div>${dose}</div></div>`;
+}
+function moneyBrief(s){
+  const t=totals(s);
+  const verdict=t.inc?(t.laba>=0?`<div class="vd up">✅ Untung ${rp(t.laba)}</div>`:`<div class="vd dn">⚠️ Rugi ${rp(-t.laba)}</div>`):`<div class="mut">Isi hasil panen & harga jual kalau sudah panen, nanti kelihatan untung atau rugi.</div>`;
+  return`<div class="card"><h2>💰 Uang musim ini</h2><div class="mrow"><span>Uang keluar</span><b>${rp(t.biaya)}</b></div><div class="mrow"><span>Hasil jual</span><b>${t.inc?rp(t.inc):'belum diisi'}</b></div>${verdict}<button class="btn sec cta" data-a="go" data-r="money">Lihat uang selengkapnya</button></div>`;
+}
+function vHomeEz(s){
+  const T=todayD(),tanam=parse(s.tanggal),u=+s.umur||110,hst=diff(T,tanam),ev=events(s),pan=addD(tanam,u),sisa=diff(pan,T);
+  const idx=phIdx(hst,s),late=ev.filter(e=>!s.done[e.id]&&e.date<T),now=ev.filter(e=>e.date.getTime()===T.getTime()),nxt=ev.filter(e=>e.date>T&&e.date<=addD(T,7));
+  const al=dueAlerts().concat(waterAdvice(s).filter(a=>a[0]!=='ok').map(a=>[a[0]==='bad'?'bad':'',a[1]]));
+  const tahap=idx<0?'Persiapan lahan':PHEZ[idx];
+  const umurTxt=hst<0?`<div class="mut">Tanam</div><div class="big">${-hst} hari lagi</div>`:`<div class="mut">Umur padi</div><div class="big">${hst} hari</div>`;
+  const hero=`<div class="card hero"><div class="top"><div><h2 style="margin:0">${esc(s.nama)}</h2><div class="mut">${esc(s.varietas||'Padi')} · ${nf(s.luas)} m² · ${s.lahan==='irigasi'?'Ada irigasi':'Tadah hujan'}</div></div><div style="text-align:right">${umurTxt}</div></div>
+   <div class="tahap">${idx<0?'🌍':PH9[idx].ic} <b>${tahap}</b></div>
+   ${hst>=0?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,hst/u*100))}%"></i></div><div class="mut">Perkiraan panen <b>${fd(pan)}</b> · ${sisa>=0?`<b>${sisa} hari lagi</b>`:`sudah lewat ${-sisa} hari`}</div>`:`<div class="mut">Perkiraan panen ${fd(pan)}</div>`}</div>`;
+  const tiles=[['🧪','Beri Pupuk','pupuk'],['💊','Semprot Obat','obat'],['🌿','Kondisi Padi','obs'],['📷','Foto & Catatan','jurnal'],['💸','Uang Keluar','biaya'],['🌾','Hasil Panen','panen']];
+  const tl=`<h3 class="sec">Mau catat apa?</h3><div class="eztiles">${tiles.map((t,i)=>`<button class="eztile e${i}" data-a="q" data-q="${t[2]}"><b>${t[0]}</b>${t[1]}</button>`).join('')}</div>`;
+  const todo=late.slice(-4).concat(now);
+  return`${hhHome(s)}${al.map(a=>`<div class="alert ${a[0]}">${plain(a[1])}</div>`).join('')}${hero}
+  <h3 class="sec">📋 Kerjaan hari ini</h3>${todo.length?todo.map(e=>evEz(e,s)).join(''):'<div class="card mut">Hari ini tidak ada kerjaan khusus. Tetap lihat air di sawah, hama, dan rumput.</div>'}
+  ${nxt.length?`<div class="mut sm" style="margin:2px 4px 6px">${nxt.length} kerjaan lagi dalam 7 hari ke depan — lihat tombol <b>Kerjaan</b> di bawah.</div>`:''}
+  ${tl}${moneyBrief(s)}`+notesHome(s);
+}
+function vSchedEz(s){
+  const T=todayD(),ev=events(s),pend=ev.filter(e=>!s.done[e.id]),done=ev.length-pend.length;
+  const late=pend.filter(e=>e.date<T),now=pend.filter(e=>e.date.getTime()===T.getTime()),wk=pend.filter(e=>e.date>T&&e.date<=addD(T,7)),lat=pend.filter(e=>e.date>addD(T,7)).slice(0,8);
+  const sec=(t,l,cls)=>l.length?`<h3 class="sec ${cls||''}">${t} (${l.length})</h3>${l.map(e=>evEz(e,s)).join('')}`:'';
+  return`<div class="pg"><h1>📋 Kerjaan Sawah</h1></div><div class="card"><b>${done}</b> dari ${ev.length} kerjaan sudah selesai. Ketuk kotak di kiri kalau sudah dikerjakan.<div class="bar"><i style="width:${ev.length?done/ev.length*100:0}%"></i></div></div>
+  ${sec('⚠ Terlambat',late,'od')}${sec('Hari ini',now)}${sec('7 hari ke depan',wk)}${sec('Selanjutnya',lat)}${!pend.length?'<div class="card">🎉 Semua kerjaan sudah selesai.</div>':''}`;
+}
+function vGrowEz(s){
+  const O=s.obs.filter(o=>isDate(o.tgl)).slice().sort(byDate).reverse(),last=O[0];
+  const em={baik:'🟢',perhatian:'🟡',masalah:'🔴'},tx={baik:'Padi kelihatan bagus',perhatian:'Padi perlu diperhatikan',masalah:'Padi bermasalah'};
+  const head=`<div class="pg"><h1>🌿 Kondisi Padi</h1><button class="btn sm" data-a="q" data-q="obs">＋ Catat</button></div>`;
+  if(!last)return head+emptyCard('🌿','Belum ada catatan kondisi','Lihat padimu hari ini, lalu pilih: bagus, biasa, atau ada masalah. Boleh tambah foto.','<button class="btn cta" data-a="q" data-q="obs"><i>＋</i>Catat kondisi sekarang</button>');
+  const k=last.kondisi;
+  return head+`<div class="card"><div class="mut">Catatan terakhir · ${fds(last.tgl)} · umur padi ${hstOf(s,last.tgl)} hari</div><div class="kbig">${em[k]||'⚪'} ${tx[k]||'Kondisi tidak diisi'}</div>${last.foto?`<img class="zm kfoto" data-ph="${esc(last.foto)}" alt="foto padi">`:''}${last.cat?`<div style="margin-top:8px">${esc(last.cat)}</div>`:''}</div>
+  <div class="card"><h2>Semua catatan</h2>${O.map(x=>noteRow(noteOf('obs',x),s,true)).join('')}</div>
+  <button class="btn sec cta" data-a="modeSet" data-v="lengkap">📈 Mau lihat grafik? Buka Tampilan Lengkap</button>`;
+}
+function vDiagEz(){
+  return`<div class="pg"><h1>🔍 Padi Saya Kenapa?</h1></div><div class="card"><h2>Apa yang kamu lihat di padi?</h2><div class="mut" style="margin-bottom:8px">Ketuk tanda-tandanya. Boleh lebih dari satu.</div><div class="chips">${SYM.map(([k,l])=>`<button class="chip ez ${DXSEL.has(k)?'sel':''}" data-a="sym" data-k="${k}">${esc(l)}</button>`).join('')}</div></div><div id="dxOut">${dxResultsHTML()}</div>`;
+}
+function vMoneyEz(s){
+  const t=totals(s),C=s.costs.slice().sort(byDate).reverse();
+  const cats=Object.entries(t.cat).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...cats.map(r=>r[1]));
+  return pageHead('💰 Uang')+`<div class="card"><h2>${esc(seasonLabel(s))}</h2><div class="mrow"><span>Uang keluar</span><b>${rp(t.biaya)}</b></div><div class="mrow"><span>Hasil panen</span><b>${t.kg?nf(t.kg)+' kg':'belum diisi'}</b></div><div class="mrow"><span>Hasil jual</span><b>${t.inc?rp(t.inc):'belum diisi'}</b></div>
+   ${t.inc?(t.laba>=0?`<div class="vd up">✅ Untung ${rp(t.laba)}</div>`:`<div class="vd dn">⚠️ Rugi ${rp(-t.laba)}</div>`):'<div class="mut">Isi hasil panen dan harga jual untuk tahu untung atau ruginya.</div>'}
+   <button class="btn cta" data-a="q" data-q="biaya"><i>＋</i>Catat uang keluar</button><button class="btn sec cta" data-a="q" data-q="panen">🌾 ${t.kg?'Ubah':'Isi'} hasil panen</button></div>
+  <div class="card"><h2>Uang keluar untuk apa saja</h2>${cats.length?cats.map(r=>`<div style="margin:9px 0"><div style="display:flex;justify-content:space-between"><span>${esc(r[0])}</span><b>${rp(r[1])}</b></div><div class="hbar"><i style="width:${r[1]/mx*100}%"></i></div></div>`).join(''):'<div class="mut">Belum ada uang keluar yang dicatat.</div>'}<div class="mut sm">Pupuk & obat yang kamu catat sudah otomatis ikut terhitung.</div></div>
+  <div class="card"><h2>Catatan uang keluar</h2>${C.length?C.map(c=>`<div class="li"><div><span class="tag">${esc(c.kat)}</span>${esc(c.ket||'')}<div class="mut">${fds(c.tgl)}</div></div><div class="r"><b>${rp(+c.jumlah)}</b><br><button class="ed" data-a="edit" data-k="cost" data-id="${c.id}">✎</button><button class="x" data-a="del" data-k="cost" data-id="${c.id}">✕</button></div></div>`).join(''):'<div class="mut">Belum ada.</div>'}</div>`;
+}
+function vMenuEz(){
+  const M=[['🧪','Riwayat Pupuk & Obat','Apa saja yang sudah dipakai','log'],['📷','Foto & Catatan Harian','Foto sawah dan kegiatan','journal'],['💰','Uang','Untung atau rugi','money'],['📦','Stok Barang','Pupuk, obat, benih','stock'],['🌦','Cuaca','Hujan dan panas hari ini','wx'],['🔔','Pengingat','Biar tidak lupa','rem'],['📖','Kenali Hama & Penyakit','Cara mengatasinya','guide'],['⚙️','Simpan & Pindah Data','Cadangan data, tema gelap','set'],['❓','Cara Pakai','Langkah singkat','help']];
+  return`<div class="pg"><h1>Lainnya</h1></div><div class="menuez">${M.map(m=>`<button data-a="go" data-r="${m[3]}"><b>${m[0]}</b><span><i>${m[1]}</i><small>${m[2]}</small></span></button>`).join('')}</div>
+  <div class="card" style="margin-top:12px"><h2>Tampilan</h2><div class="mut" style="margin-bottom:8px">Sekarang: <b>Mudah</b>. Tampilan Lengkap punya grafik, kalkulator pupuk, analisa AI, dan laporan — cocok untuk yang suka hitungan.</div><button class="btn sec cta" data-a="modeSet" data-v="lengkap">🔧 Pindah ke Tampilan Lengkap</button></div>`;
+}
+function vHelpEz(){
+  const st=(t,d)=>`<div class="li"><div><b>${t}</b><div class="mut">${d}</div></div></div>`;
+  return pageHead('❓ Cara Pakai')+`<div class="card">${st('1. Tambah sawah','Ketuk ＋ di atas. Isi nama sawah, luas, dan tanggal tanam. Kerjaan perawatan muncul sendiri.')}
+  ${st('2. Lihat kerjaan hari ini','Buka Beranda. Kalau sudah dikerjakan, ketuk kotak di sebelah kiri kerjaan.')}
+  ${st('3. Catat pupuk & obat','Ketuk <b>Beri Pupuk</b> atau <b>Semprot Obat</b>. Isi apa yang dipakai dan berapa banyak.')}
+  ${st('4. Lihat padi, foto kalau perlu','Ketuk <b>Kondisi Padi</b>: pilih bagus, biasa, atau ada masalah. Foto bisa ditambah.')}
+  ${st('5. Padi kenapa?','Buka <b>Padi Sakit?</b>, ketuk tanda yang kamu lihat. Aplikasi memberi dugaan dan cara mengatasinya.')}
+  ${st('6. Uang','Catat setiap beli atau bayar lewat <b>Uang Keluar</b>. Setelah panen isi hasil dan harga jual, nanti kelihatan untung atau rugi.')}
+  ${st('7. Simpan cadangan','Lainnya → Simpan & Pindah Data. Lakukan sesekali. Data hanya tersimpan di HP ini.')}</div>`;
+}
+/* ---- form sederhana ---- */
+function openLogEz(kind){
+  const s=cur();if(!s)return;const obat=kind!=='Pupuk';
+  formSheet({title:obat?'💊 Semprot obat':'🧪 Beri pupuk',values:{tgl:iso(todayD()),jenis:obat?'Insektisida':'Pupuk'},fields:[
+    {n:'tgl',l:'Tanggal',t:'date',req:1},
+    ...(obat?[{n:'jenis',l:'Obat untuk apa?',t:'select',opts:[['Insektisida','Membasmi serangga / hama'],['Fungisida','Melawan jamur / penyakit'],['Herbisida','Membasmi rumput / gulma'],['Moluskisida/Rodentisida','Keong / tikus'],['Lainnya','Lainnya']]}]:[]),
+    {n:'produk',l:obat?'Nama obatnya':'Pupuk apa?',t:'text',req:1,ph:obat?'tulis nama di kemasan':'mis. Urea, NPK, Phonska'},
+    {n:'dosis',l:'Berapa banyak?',t:'text',ph:'mis. 25 kg, 2 karung, 3 tangki'},{n:'biaya',l:'Habis uang berapa? (boleh kosong)',t:'number',min:0},
+    {n:'cat',l:'Catatan (boleh kosong)',t:'textarea'}],submit:'Simpan',
+    onSave:x=>{s.logs.push({id:uid(),tgl:x.tgl,jenis:x.jenis,produk:x.produk,dosis:x.dosis,biaya:x.biaya||0,sasaran:'',cat:x.cat});save();render();toast('Tersimpan ✔')}});
+}
+function openKondisiEz(){
+  const s=cur();if(!s)return;
+  formSheet({title:'🌿 Padiku hari ini',values:{tgl:iso(todayD())},fields:[
+    {n:'tgl',l:'Tanggal',t:'date',req:1},
+    {n:'kondisi',l:'Padinya bagaimana?',t:'select',opts:[['','— pilih —'],['baik','🟢 Bagus, hijau segar'],['perhatian','🟡 Biasa / agak pucat'],['masalah','🔴 Ada masalah (kuning, layu, ada hama)']]},
+    {n:'tinggi',l:'Tinggi padi (cm) — kalau sempat diukur',t:'number',min:0,max:250},
+    {n:'cat',l:'Ada apa? (boleh kosong)',t:'textarea'},{n:'foto',l:'Foto padi (boleh kosong)',t:'photo'}],submit:'Simpan',
+    onSave:async x=>{
+      if(!x.kondisi)return badField({n:'kondisi',l:'Padinya bagaimana'},'pilih salah satu');
+      const foto=await commitPhoto('foto');
+      s.obs.push({id:uid(),tgl:x.tgl,tinggi:x.tinggi,kondisi:x.kondisi,cat:x.cat,foto});save();render();toast('Tersimpan ✔')}});
+}
+function openFotoEz(){
+  const s=cur();if(!s)return;
+  formSheet({title:'📷 Foto & catatan',values:{tgl:iso(todayD())},fields:[
+    {n:'tgl',l:'Tanggal',t:'date',req:1},{n:'kegiatan',l:'Tulis singkat: apa yang dikerjakan / dilihat',t:'textarea',req:1,ph:'mis. menyiangi rumput, memperbaiki pematang'},{n:'foto',l:'Foto (boleh kosong)',t:'photo'}],submit:'Simpan',
+    onSave:async x=>{const foto=await commitPhoto('foto');s.jurnal.push({id:uid(),tgl:x.tgl,kegiatan:x.kegiatan,foto});save();render();toast('Tersimpan ✔')}});
+}
+function openCostEz(){
+  const s=cur();if(!s)return;
+  formSheet({title:'💸 Uang keluar',values:{tgl:iso(todayD()),kat:'Tenaga kerja'},fields:[
+    {n:'tgl',l:'Tanggal',t:'date',req:1},{n:'ket',l:'Beli / bayar apa?',t:'text',req:1,ph:'mis. upah tanam, sewa traktor, benih'},{n:'jumlah',l:'Berapa rupiah?',t:'number',req:1,gt0:1},
+    {n:'kat',l:'Untuk apa?',t:'select',opts:COSTCAT}],intro:'Pupuk & obat yang sudah dicatat tidak perlu dimasukkan lagi di sini.',submit:'Simpan',
+    onSave:x=>{s.costs.push({id:uid(),tgl:x.tgl,kat:x.kat,ket:x.ket,jumlah:x.jumlah});save();render();toast('Tersimpan ✔')}});
+}
+function openPanenEz(){
+  const s=cur();if(!s)return;const h=s.harvest||{};
+  formSheet({title:'🌾 Hasil panen',values:h,fields:[
+    {n:'tgl',l:'Tanggal panen (boleh kosong)',t:'date'},{n:'kg',l:'Dapat berapa kg gabah?',t:'number',min:0},{n:'harga',l:'Dijual berapa rupiah per kg?',t:'number',min:0}],submit:'Simpan',
+    onSave:x=>{s.harvest=Object.assign({},h,{tgl:x.tgl||'',kg:x.kg||0,harga:x.harga||0});save();render();toast('Tersimpan ✔')}});
+}
+const EZV={home:vHomeEz,sched:vSchedEz,grow:vGrowEz,diag:vDiagEz,money:vMoneyEz,menu:vMenuEz,help:vHelpEz};
+const NAVL={ez:{home:'Beranda',sched:'Kerjaan',grow:'Kondisi',diag:'Padi Sakit?',menu:'Lainnya'},full:{home:'Beranda',sched:'Jadwal',grow:'Tumbuh',diag:'Diagnosa',menu:'Menu'}};
+
+/* =====================================================================
    FORM LAHAN, RENDER, AKSI, INISIALISASI
    ===================================================================== */
 function openSeasonForm(edit){
   const s=edit?cur():null;if(edit&&!s)return toast('Belum ada lahan');
   const v=s||{nama:'',musim:'',luas:2500,umur:110,metode:'tapin',tanggal:iso(todayD()),lahan:'tadah',varietas:'',semai:''};
   formSheet({title:s?'Ubah lahan':'Tambah lahan / musim tanam',values:Object.assign({},v,{lahan:v.lahan==='irigasi'?'irigasi':'tadah'}),fields:[
-    {n:'nama',l:'Nama lahan',t:'text',req:1,ph:'mis. Sawah depan'},{n:'musim',l:'Musim tanam (opsional)',t:'text',ph:'mis. MT1 2026/27'},
-    {n:'luas',l:'Luas (m²)',t:'number',req:1,gt0:1,half:1},{n:'umur',l:'Umur varietas (hari)',t:'number',req:1,min:80,max:160,half:1},
-    {n:'varietas',l:'Varietas',t:'text',ph:'mis. Inpari 32, Ciherang'},
-    {n:'metode',l:'Cara tanam',t:'select',opts:[['tapin','Tanam pindah'],['tabela','Tebar benih (tabela)']],half:1},{n:'lahan',l:'Jenis lahan',t:'select',opts:[['tadah','Tadah hujan'],['irigasi','Irigasi']],half:1},
-    {n:'tanggal',l:'Tanggal pindah tanam / tebar',t:'date',req:1,half:1},{n:'semai',l:'Tanggal semai (opsional)',t:'date',half:1}],
+    {n:'nama',l:EZ()?'Nama sawah':'Nama lahan',t:'text',req:1,ph:'mis. Sawah depan'},...(EZ()?[]:[{n:'musim',l:'Musim tanam (opsional)',t:'text',ph:'mis. MT1 2026/27'}]),
+    {n:'luas',l:EZ()?'Luas sawah (m²) — 1 hektar = 10.000 m²':'Luas (m²)',t:'number',req:1,gt0:1,half:!EZ()},{n:'umur',l:EZ()?'Dipanen umur berapa hari? (lihat kemasan benih)':'Umur varietas (hari)',t:'number',req:1,min:80,max:160,half:!EZ()},
+    {n:'varietas',l:EZ()?'Jenis / merek padi (boleh kosong)':'Varietas',t:'text',ph:'mis. Inpari 32, Ciherang'},
+    {n:'metode',l:'Cara tanam',t:'select',opts:[['tapin',EZ()?'Tanam pindah (disemai dulu)':'Tanam pindah'],['tabela',EZ()?'Tebar benih langsung':'Tebar benih (tabela)']],half:!EZ()},{n:'lahan',l:EZ()?'Sawahnya':'Jenis lahan',t:'select',opts:[['tadah',EZ()?'Tadah hujan (air dari hujan)':'Tadah hujan'],['irigasi',EZ()?'Ada pengairan (irigasi)':'Irigasi']],half:!EZ()},
+    {n:'tanggal',l:EZ()?'Tanggal tanam / tebar benih':'Tanggal pindah tanam / tebar',t:'date',req:1,half:!EZ()},{n:'semai',l:EZ()?'Tanggal mulai semai (kalau tanam pindah, boleh kosong)':'Tanggal semai (opsional)',t:'date',half:!EZ()}],
     buttons:s?[{a:'seasonDel',l:'Hapus lahan ini',cls:'del'}]:[],submit:s?'Simpan perubahan':'Buat jadwal',
     onSave:x=>{
       if(x.semai&&x.metode==='tapin'&&parse(x.semai)>parse(x.tanggal))return badField({n:'semai',l:'Tanggal semai'},'tidak boleh setelah tanggal pindah tanam');
-      const f={nama:x.nama,musim:x.musim,luas:x.luas,umur:x.umur,varietas:x.varietas,metode:x.metode,lahan:x.lahan,tanggal:x.tanggal,semai:x.semai};
+      const f={nama:x.nama,musim:x.musim!=null?x.musim:(s?s.musim:''),luas:x.luas,umur:x.umur,varietas:x.varietas,metode:x.metode,lahan:x.lahan,tanggal:x.tanggal,semai:x.semai};
       if(s)Object.assign(s,f);else{const n=ensureS(Object.assign({id:uid()},f));S.seasons.push(n);S.active=n.id;route='home';AIS=null}
       save();render();toast('Tersimpan');
     }});
@@ -1594,10 +1718,12 @@ function render(){
   sel.innerHTML=S.seasons.map(x=>`<option value="${x.id}">${esc(x.nama)}${x.musim?' · '+esc(x.musim):''}</option>`).join('')||'<option>Belum ada lahan</option>';
   if(s)sel.value=s.id;
   document.body.dataset.r=route;document.body.dataset.nol=s?'':'1';hdrWx(s);
+  document.body.classList.toggle('ez',EZ());
+  const nl=NAVL[EZ()?'ez':'full'];document.querySelectorAll('#nav button').forEach(b=>{if(nl[b.dataset.r])b.lastChild.textContent=nl[b.dataset.r]});
   const nr=NAVR[route]||'menu';
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.r===nr));
   let html;
-  try{html=NEEDS.has(route)&&!s?vEmpty():VIEWS[route](s)}
+  try{html=NEEDS.has(route)&&!s?vEmpty():((EZ()&&EZV[route])||VIEWS[route])(s)}
   catch(e){console.error(e);html=`<div class="card"><h2>Terjadi kesalahan tampilan</h2><div class="mut">${esc(e.message)}</div><div class="mut sm">Datamu aman. Coba kembali ke Beranda.</div><button class="btn" data-a="go" data-r="home">Ke Beranda</button></div>`}
   $('#view').innerHTML=(route==='home'&&STORE_WARN?`<div class="alert bad">${esc(STORE_WARN)}</div>`:'')+html;
   hydratePhotos($('#view'));
@@ -1629,6 +1755,11 @@ const ACT={
   },
   q(el){
     const q=el.dataset.q;
+    if(EZ()){
+      if(q==='pupuk')return openLogEz('Pupuk');if(q==='obat')return openLogEz('Obat');if(q==='obs')return openKondisiEz();
+      if(q==='jurnal')return openFotoEz();if(q==='biaya')return openCostEz();if(q==='panen')return openPanenEz();
+    }
+    if(q==='panen')return openHarvestForm();
     if(q==='pupuk')openLogForm({jenis:'Pupuk'});else if(q==='obat')openLogForm({jenis:'Insektisida'});
     else if(q==='obs')openObsForm();else if(q==='air')openWaterForm();else if(q==='biaya')openCostForm();else if(q==='jurnal')openJurnalForm();
   },
@@ -1733,6 +1864,8 @@ const ACT={
   digestTog(el){S.settings.notif.digest=el.checked;save()},
   digestHour(el){S.settings.notif.hour=+el.value;save()},
   /* pengaturan */
+  modeSet(el){S.settings.mode=el.dataset.v;save();go(el.dataset.v==='lengkap'?(route==='home'?'home':route):'home');toast(el.dataset.v==='lengkap'?'Tampilan Lengkap aktif':'Tampilan Mudah aktif')},
+  modeSel(el){S.settings.mode=el.value;save();render();toast(el.value==='lengkap'?'Tampilan Lengkap aktif':'Tampilan Mudah aktif')},
   theme(el){S.settings.theme=el.value;save();applyTheme()},
   confirmDual(el){S.settings.ai.confirmDual=el.checked;save()},
   keySave(el){

@@ -273,6 +273,38 @@ nav button{position:relative}
 nav button.on::after{content:"";position:absolute;left:50%;bottom:-3px;width:30px;height:3px;margin-left:-15px;border-radius:3px;background:var(--pri)}
 body{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
 #toast{bottom:104px}
+
+/* ===== MODE MUDAH ===== */
+body.ez{font-size:17px}
+body.ez .btn{min-height:54px;font-size:17px}
+body.ez .btn.sm{min-height:44px;font-size:15px}
+body.ez .card h2{font-size:18px}
+body.ez .mut{font-size:15px}
+.ev.ez{padding:14px 12px;gap:12px;align-items:flex-start}
+.ev.ez .chk input{width:30px;height:30px}
+.ev.ez .evt{font-size:17px;font-weight:700}
+.ev.ez .evm{font-size:14px;margin:2px 0 4px}
+.ev.ez .evd{font-size:15px;color:var(--tx)}
+.ev.ez.late{border-left-color:var(--warn)}
+.ev.ez.done{opacity:.6}
+.hero .tahap{font-size:17px;margin:8px 0}
+.hero .big{font-size:26px}
+.eztiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.eztile{border:0;background:var(--card);border-radius:20px;padding:16px 8px 14px;box-shadow:var(--sh);font:inherit;font-weight:700;font-size:16px;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:104px}
+.eztile b{width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px}
+.eztile.e0 b{background:rgba(255,152,0,.17)}.eztile.e1 b{background:rgba(233,30,99,.14)}.eztile.e2 b{background:rgba(46,160,80,.18)}.eztile.e3 b{background:rgba(3,155,229,.16)}.eztile.e4 b{background:rgba(251,192,45,.24)}.eztile.e5 b{background:rgba(121,85,72,.16)}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:17px}
+.mrow b{font-size:18px}
+.vd{font-size:20px;font-weight:800;margin:12px 0 4px}
+.vd.up{color:var(--ok)}.vd.dn{color:var(--warn)}
+.kbig{font-size:22px;font-weight:800;margin:6px 0}
+.kfoto{width:100%;max-height:260px;object-fit:cover;border-radius:16px;margin-top:8px}
+.menuez{display:flex;flex-direction:column;gap:9px}
+.menuez button{display:flex;align-items:center;gap:14px;text-align:left;border:0;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:var(--sh);font:inherit;color:var(--tx);min-height:64px}
+.menuez button b{flex:0 0 46px;width:46px;height:46px;border-radius:15px;background:var(--pri2);display:flex;align-items:center;justify-content:center;font-size:24px}
+.menuez button span i{display:block;font-style:normal;font-weight:700;font-size:17px}
+.menuez button span small{display:block;color:var(--mut);font-size:14px}
+.chip.ez{padding:12px 16px;font-size:16px}
 @media print{
  header,nav,.noprint,#toast,#modal{display:none!important}
  body{background:#fff;color:#000;padding:0}
