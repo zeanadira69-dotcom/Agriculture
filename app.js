@@ -661,12 +661,12 @@ function vHome(s){
   const phName=idx<0?'Persiapan lahan':PH9[idx].ic+' '+PH9[idx].n;
   const harvest=t.kg?`${nf(t.kg)} kg`:t.est?`≈ ${nf(t.est)} kg`:'—';
   const harvestS=t.kg?'hasil aktual':t.est?'perkiraan kamu':'isi di Analisis';
-  const hero=`<div class="card hero"><div class="top"><div><h2 style="margin:0">${esc(s.nama)}</h2><div class="mut">${esc(s.varietas||'Padi')} · ${nf(s.luas)} m²${s.musim?' · '+esc(s.musim):''}</div></div><div style="text-align:right">${hst<0?'':`<div class="mut sm">Umur tanaman</div><div class="big">HST ${hst}</div>`}</div></div>
+  const hero=`<div class="card hero lk" data-a="go" data-r="detail" role="button" aria-label="Lihat detail sawah"><div class="top"><div><h2 style="margin:0">${esc(s.nama)}</h2><div class="mut">${esc(s.varietas||'Padi')} · ${nf(s.luas)} m²${s.musim?' · '+esc(s.musim):''}</div></div><div style="text-align:right">${hst<0?'':`<div class="mut sm">Umur tanaman</div><div class="big">HST ${hst}</div>`}</div></div>
    <div class="chips"><span class="chip">${s.metode==='tapin'?'Tanam pindah':'Tabela'}</span><span class="chip">${s.lahan==='irigasi'?'Irigasi':'Tadah hujan'}</span><span class="chip">Tanam ${fds(s.tanggal)}</span></div>
    ${hst<0?preBox(s,T,tanam,hst):''}
    <div><b>Fase:</b> ${phName}</div>
    ${hst>=0?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,hst/u*100))}%"></i></div><div class="mut sm">Perkiraan panen <b>${fd(pan)}</b> · ${sisa>=0?`<b>${sisa} hari lagi</b>`:`lewat ${-sisa} hari`}</div>`:`<div class="mut sm">Perkiraan panen ${fd(pan)} (${diff(pan,T)} hari lagi)</div>`}
-   ${segBar(s,hst)}</div>`;
+   ${segBar(s,hst)}<div class="more">Lihat detail & kerjaan ke depan ›</div></div>`;
   const stats=`<div class="stats">
    <div class="stat"><div class="l">🌱 Umur tanaman</div><div class="v">${hst<0?'H'+hst:'HST '+hst}</div><div class="s">${hst<0?'sebelum tanam':'hari setelah tanam'}</div></div>
    <div class="stat"><div class="l">📅 Tugas hari ini</div><div class="v">${nowOpen}</div><div class="s">${now.length-nowOpen} sudah selesai</div></div>
@@ -1583,9 +1583,9 @@ function vHomeEz(s){
   const al=dueAlerts().concat(waterAdvice(s).filter(a=>a[0]!=='ok').map(a=>[a[0]==='bad'?'bad':'',a[1]]));
   const tahap=idx<0?'Persiapan lahan':PHEZ[idx];
   const umurTxt=hst<0?`<div class="mut">Tanam</div><div class="big">${-hst} hari lagi</div>`:`<div class="mut">Umur padi</div><div class="big">${hst} hari</div>`;
-  const hero=`<div class="card hero"><div class="top"><div><h2 style="margin:0">${esc(s.nama)}</h2><div class="mut">${esc(s.varietas||'Padi')} · ${nf(s.luas)} m² · ${s.lahan==='irigasi'?'Ada irigasi':'Tadah hujan'}</div></div><div style="text-align:right">${umurTxt}</div></div>
+  const hero=`<div class="card hero lk" data-a="go" data-r="detail" role="button" aria-label="Lihat detail sawah"><div class="top"><div><h2 style="margin:0">${esc(s.nama)}</h2><div class="mut">${esc(s.varietas||'Padi')} · ${nf(s.luas)} m² · ${s.lahan==='irigasi'?'Ada irigasi':'Tadah hujan'}</div></div><div style="text-align:right">${umurTxt}</div></div>
    <div class="tahap">${idx<0?'🌍':PH9[idx].ic} <b>${tahap}</b></div>
-   ${hst>=0?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,hst/u*100))}%"></i></div><div class="mut">Perkiraan panen <b>${fd(pan)}</b> · ${sisa>=0?`<b>${sisa} hari lagi</b>`:`sudah lewat ${-sisa} hari`}</div>`:`<div class="mut">Perkiraan panen ${fd(pan)}</div>`}</div>`;
+   ${hst>=0?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,hst/u*100))}%"></i></div><div class="mut">Perkiraan panen <b>${fd(pan)}</b> · ${sisa>=0?`<b>${sisa} hari lagi</b>`:`sudah lewat ${-sisa} hari`}</div>`:`<div class="mut">Perkiraan panen ${fd(pan)}</div>`}<div class="more">Lihat detail & kerjaan ke depan ›</div></div>`;
   const tiles=[['🧪','Beri Pupuk','pupuk'],['💊','Semprot Obat','obat'],['🌿','Kondisi Padi','obs'],['📷','Foto & Catatan','jurnal'],['💸','Uang Keluar','biaya'],['🌾','Hasil Panen','panen']];
   const tl=`<h3 class="sec">Mau catat apa?</h3><div class="eztiles">${tiles.map((t,i)=>`<button class="eztile e${i}" data-a="q" data-q="${t[2]}"><b>${t[0]}</b>${t[1]}</button>`).join('')}</div>`;
   const todo=late.slice(-4).concat(now);
@@ -1704,6 +1704,36 @@ function installCard(){
 }
 function homeInstall(){let d=null;try{d=localStorage.getItem('pm-inst-x')}catch(e){}return(INST&&!d&&!isStandalone())?`<div class="card"><div class="pwa"><img src="icon-192.png" alt=""><div><b>Pasang aplikasi di layar utama</b><div class="mut sm">Lebih cepat dibuka, bisa tanpa sinyal.</div></div><button class="x" data-a="instX" aria-label="tutup">✕</button></div><button class="btn cta" data-a="install">📲 Pasang</button></div>`:''}
 
+/* ---- DETAIL SAWAH ---- */
+function vDetail(s){
+  const T=todayD(),tanam=parse(s.tanggal),u=+s.umur||110,hst=diff(T,tanam),pan=addD(tanam,u),sisa=diff(pan,T),ez=EZ();
+  const ev=events(s),idx=phIdx(hst,s),b=phaseBounds(s);
+  const late=ev.filter(e=>!s.done[e.id]&&e.date<T),now=ev.filter(e=>!s.done[e.id]&&e.date.getTime()===T.getTime()),
+        nxt=ev.filter(e=>!s.done[e.id]&&e.date>T&&e.date<=addD(T,14)),doneN=ev.filter(e=>s.done[e.id]).length;
+  const card=e=>ez?evEz(e,s):evCard(e,s);
+  const umur=hst<0?`${-hst} hari lagi sebelum tanam`:ez?`${hst} hari`:`HST ${hst} (${hst} hari setelah tanam)`;
+  const tahap=idx<0?'Persiapan lahan':(ez?PHEZ[idx]:PH9[idx].ic+' '+PH9[idx].n);
+  const row=(l,v)=>`<div class="mrow"><span>${l}</span><b style="text-align:right">${v}</b></div>`;
+  const sum=`<div class="card"><h2>${esc(s.nama)}</h2>
+   ${row(ez?'Umur padi':'Umur tanaman',umur)}${row(ez?'Tahap sekarang':'Fase sekarang',tahap)}${row('Perkiraan panen',`${fd(pan)}<br><small style="font-weight:400;color:var(--mut)">${sisa>=0?sisa+' hari lagi':'lewat '+(-sisa)+' hari'}</small>`)}
+   ${hst>=0?`<div class="bar" style="margin:10px 0 2px"><i style="width:${Math.min(100,Math.max(0,hst/u*100))}%"></i></div>`:''}
+   ${row('Luas',nf(s.luas)+' m²')}${row(ez?'Jenis padi':'Varietas',esc(s.varietas||'—'))}${row('Cara tanam',s.metode==='tapin'?'Tanam pindah':'Tebar benih langsung')}${row('Sawah',s.lahan==='irigasi'?'Ada irigasi':'Tadah hujan')}
+   ${s.metode==='tapin'&&s.semai?row('Mulai semai',fds(s.semai)):''}${row(s.metode==='tapin'?'Tanam pindah':'Tebar benih',fds(s.tanggal))}${s.musim?row('Musim',esc(s.musim)):''}
+   <button class="btn sec cta" data-a="seasonEdit">✎ Ubah data sawah</button></div>`;
+  const sec=(t,l,c)=>l.length?`<h3 class="sec ${c||''}">${t} (${l.length})</h3>${l.map(card).join('')}`:'';
+  let todo=sec(ez?'⚠ Terlambat, segera kerjakan':'⚠ Terlambat',late,'od')+sec('Hari ini',now);
+  if(!late.length&&!now.length)todo+=`<h3 class="sec">Hari ini</h3><div class="card mut">Tidak ada kerjaan khusus hari ini. Tetap lihat air di sawah, hama, dan rumput.</div>`;
+  let up='';
+  if(nxt.length){const g={};nxt.forEach(e=>{const k=iso(e.date);(g[k]=g[k]||[]).push(e)});
+    up=`<h3 class="sec">📅 Kerjaan 14 hari ke depan (${nxt.length})</h3>`+Object.keys(g).sort().map(k=>`<div class="mut sm" style="margin:8px 4px 4px"><b>${dayWord(diff(parse(k),T))}</b> · ${fd(parse(k))}</div>${g[k].map(card).join('')}`).join('');
+  }else{const nx=ev.find(e=>!s.done[e.id]&&e.date>T);up=`<h3 class="sec">📅 Kerjaan ke depan</h3><div class="card mut">${nx?`Tidak ada kerjaan dalam 14 hari ke depan. Berikutnya: <b>${esc(plain(nx.t))}</b>, ${dayWord(diff(nx.date,T))} (${fd(nx.date)}).`:'Semua kerjaan sudah selesai. 🎉'}</div>`}
+  const ph=PH9.map((p,i)=>{if(i===0&&s.metode==='tabela')return'';const st=addD(tanam,b[i]),en=addD(tanam,(i<8?b[i+1]:u+1)-1),cls=i===idx?'now':(idx>i||(idx<0&&false))?'past':'';
+    return`<div class="phr ${cls}"><b>${i<idx?'✅':i===idx?'👉':'⏳'}</b><div><div class="nt">${p.ic} ${ez?PHEZ[i]:p.n}</div><div class="nx">${fds(iso(st))} – ${fds(iso(en))}${ez?'':` · HST ${b[i]}–${(i<8?b[i+1]:u+1)-1}`}</div></div></div>`}).join('');
+  return pageHead('🌾 Detail Sawah','home')+sum+todo+up+`<h3 class="sec">Tahapan padi dari awal sampai panen</h3><div class="card">${ph}</div>
+   <div class="mut sm" style="margin:6px 4px">${doneN} dari ${ev.length} kerjaan sudah selesai. Daftar lengkap ada di tombol <b>${ez?'Kerjaan':'Jadwal'}</b>.</div>`;
+}
+const XV={detail:vDetail};
+
 /* =====================================================================
    FORM LAHAN, RENDER, AKSI, INISIALISASI
    ===================================================================== */
@@ -1736,9 +1766,9 @@ function hdrWx(s){
   else el.innerHTML=`<span class="wi">🌤️</span><span><b>Cuaca</b><small>cek sekarang</small></span>`;
 }
 
-const NEEDS=new Set(['home','sched','grow','log','water','money','journal','rep','wx']);
+const NEEDS=new Set(['detail','home','sched','grow','log','water','money','journal','rep','wx']);
 const VIEWS={home:vHome,sched:vSched,grow:vGrow,diag:vDiag,menu:vMenu,log:vLog,calc:vCalc,stock:vStock,wx:vWx,water:vWater,money:vMoney,journal:vJournal,rem:vRem,rep:vRep,set:vSet,guide:vGuide,help:vHelp,aiprint:vAIPrint};
-const NAVR={home:'home',sched:'sched',grow:'grow',diag:'diag',aiprint:'diag'};
+const NAVR={detail:'home',home:'home',sched:'sched',grow:'grow',diag:'diag',aiprint:'diag'};
 function applyTheme(){const t=S.settings.theme,r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else r.removeAttribute('data-theme')}
 function render(){
   const sel=$('#sel'),s=cur();
@@ -1750,7 +1780,7 @@ function render(){
   const nr=NAVR[route]||'menu';
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.r===nr));
   let html;
-  try{html=NEEDS.has(route)&&!s?vEmpty():((EZ()&&EZV[route])||VIEWS[route])(s)}
+  try{html=NEEDS.has(route)&&!s?vEmpty():((EZ()&&EZV[route])||VIEWS[route]||XV[route])(s)}
   catch(e){console.error(e);html=`<div class="card"><h2>Terjadi kesalahan tampilan</h2><div class="mut">${esc(e.message)}</div><div class="mut sm">Datamu aman. Coba kembali ke Beranda.</div><button class="btn" data-a="go" data-r="home">Ke Beranda</button></div>`}
   $('#view').innerHTML=(route==='home'&&STORE_WARN?`<div class="alert bad">${esc(STORE_WARN)}</div>`:'')+html;
   hydratePhotos($('#view'));
@@ -1780,6 +1810,7 @@ const ACT={
     ids.forEach(i=>delPhoto(i).catch(()=>{}));
     S.seasons=S.seasons.filter(x=>x.id!==s.id);S.active=S.seasons[0]?S.seasons[0].id:null;AIS=null;save();closeSheet();render();toast('Lahan dihapus');
   },
+  seasonEdit(){openSeasonForm(true)},
   wipeAll(){
     if(!confirm('Hapus SEMUA data (semua sawah, catatan, foto, uang, stok, pengingat) di HP ini? Tidak bisa dibatalkan.'))return;
     const w=prompt('Untuk memastikan, ketik kata HAPUS lalu tekan OK:');
