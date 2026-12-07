@@ -311,6 +311,27 @@ body.ez .mut{font-size:15px}
 .pwa img{width:46px;height:46px;border-radius:12px;flex:0 0 auto}
 .pwa .x{margin-left:auto;border:0;background:transparent;font-size:20px;color:var(--mut);padding:6px}
 @media (display-mode:standalone){.pwa-only-browser{display:none}}
+
+/* ===== POPUP PEMBUKA ===== */
+#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 28% 18%,#38cb6c 0,#17a24d 46%,#0b7a37 100%);overflow:hidden;animation:spOut .5s ease 2.55s forwards}
+#splash::before,#splash::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+#splash::before{width:380px;height:380px;left:-150px;top:-130px}
+#splash::after{width:300px;height:300px;right:-120px;bottom:-100px}
+.spc{position:relative;width:min(82vw,310px);background:#fff;color:#18271a;border-radius:30px;padding:30px 22px 20px;text-align:center;box-shadow:0 28px 70px rgba(0,45,18,.4);animation:spPop .65s cubic-bezier(.2,1.35,.4,1) both}
+.spb{width:96px;height:96px;margin:-76px auto 14px;border-radius:28px;background:linear-gradient(145deg,#2fc562,#0b8a3e);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(10,120,50,.45);animation:spLogo .9s cubic-bezier(.2,1.3,.4,1) .12s both}
+.spb svg{animation:spSway 2.4s ease-in-out .9s infinite}
+.spt{font-size:27px;font-weight:800;letter-spacing:-.4px}
+.spt b{color:#12994a}
+.sps{font-size:14px;color:#667766;margin:4px 0 16px}
+.spbar{height:5px;border-radius:5px;background:#e5f6ea;overflow:hidden}
+.spbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fc562,#0b8a3e);border-radius:5px;animation:spBar 2.35s linear .2s forwards}
+.spgo{font-size:12px;color:#8a9a8a;margin-top:10px}
+@keyframes spPop{from{opacity:0;transform:translateY(24px) scale(.88)}to{opacity:1;transform:none}}
+@keyframes spLogo{from{opacity:0;transform:scale(.4) rotate(-14deg)}to{opacity:1;transform:none}}
+@keyframes spSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+@keyframes spBar{to{width:100%}}
+@keyframes spOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){.spc,.spb,.spb svg{animation:none}#splash{animation-delay:1.2s}.spbar i{animation-duration:1s}}
 @media print{
  header,nav,.noprint,#toast,#modal{display:none!important}
  body{background:#fff;color:#000;padding:0}

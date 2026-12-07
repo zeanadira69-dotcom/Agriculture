@@ -16,6 +16,9 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="splash" onclick="this.remove()" role="presentation"><div class="spc"><div class="spb"><svg viewBox="0 0 48 44" width="60" height="55" aria-hidden="true"><path d="M3 14c0-8 7-12 16-11 1 9-5 17-13 17-2 0-3-3-3-6z" fill="#fff" opacity=".92"/><path d="M45 5C34 3 24 9 25 22c0 10 7 18 13 18 4-8 8-20 7-35z" fill="#fff"/><path d="M12 38c6-13 14-21 28-30" stroke="#0e9444" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><div class="spt">Petani <b>Milenial</b></div><div class="sps">Asisten sawah di genggamanmu</div><div class="spbar"><i></i></div><div class="spgo">Ketuk untuk mulai</div></div></div>
+<script>try{if(sessionStorage.getItem('pm-sp'))document.getElementById('splash').remove();else sessionStorage.setItem('pm-sp','1')}catch(e){}setTimeout(function(){var s=document.getElementById('splash');if(s)s.remove()},3200)</script>
+
 <header class="noprint">
   <div class="hb"><div class="brand" data-a="go" data-r="home" role="button" aria-label="Beranda"><svg class="lg" viewBox="0 0 48 44" aria-hidden="true"><path d="M3 14c0-8 7-12 16-11 1 9-5 17-13 17-2 0-3-3-3-6z" fill="#34c25f"/><path d="M45 5C34 3 24 9 25 22c0 10 7 18 13 18 4-8 8-20 7-35z" fill="#0f9a45"/><path d="M12 38c6-13 14-21 28-30" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span>Petani <b>Milenial</b></span></div>
   <button id="hw" class="wpill" data-a="go" data-r="wx" aria-label="Cuaca"></button></div>
