@@ -996,7 +996,7 @@ function vMenu(){
   const M=[['🧪','Catatan Pupuk & Obat','Riwayat semprot & pupuk','log'],['🧮','Kalkulator Pupuk','Hitung kebutuhan per luas','calc'],['💧','Manajemen Air','Kondisi air & peringatan','water'],['📷','Jurnal Lapangan','Foto & kegiatan harian','journal'],
    ['📦','Inventaris','Stok benih, pupuk, obat','stock'],['🌦','Cuaca','Prakiraan & catatan cuaca','wx'],['💰','Biaya & Analisis','Laba, rugi, perbandingan','money'],['🔔','Pengingat','Jadwal & notifikasi','rem'],
    ['📄','Laporan','Cetak / simpan PDF','rep'],['📖','Panduan Hama','Gejala & penanganan','guide'],['⚙️','Pengaturan & AI','Tema, API, backup','set'],['ℹ️','Cara Pakai','Tutorial singkat','help']];
-  return`<div class="pg"><h1>Menu</h1></div><div class="menu">${M.map(m=>`<button data-a="go" data-r="${m[3]}"><b>${m[0]}</b><span>${m[1]}</span><small>${m[2]}</small></button>`).join('')}</div>`;
+  return`<div class="pg"><h1>Menu</h1></div>${installCard()}<div class="menu">${M.map(m=>`<button data-a="go" data-r="${m[3]}"><b>${m[0]}</b><span>${m[1]}</span><small>${m[2]}</small></button>`).join('')}</div>`;
 }
 function vGuide(){
   return pageHead('📖 Panduan Hama & Penyakit')+`<div class="card warn"><b>Penting:</b> panduan umum, bukan pengganti penyuluh (PPL). Baca label produk, pakai APD, rotasi bahan aktif, patuhi jeda panen, dan jangan campur obat sembarangan.</div>
@@ -1413,7 +1413,9 @@ function dueReminders(){
 }
 function sysNotify(t,b){
   if(!('Notification' in window)||Notification.permission!=='granted')return false;
-  try{new Notification(t,{body:b,tag:t});return true}
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,tag:t,icon:'icon-192.png',badge:'icon-192.png'}));return true}
+    new Notification(t,{body:b,tag:t});return true}
   catch(e){try{if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b}));}catch(_){}return false}
 }
 function checkReminders(){
@@ -1587,7 +1589,7 @@ function vHomeEz(s){
   const tiles=[['🧪','Beri Pupuk','pupuk'],['💊','Semprot Obat','obat'],['🌿','Kondisi Padi','obs'],['📷','Foto & Catatan','jurnal'],['💸','Uang Keluar','biaya'],['🌾','Hasil Panen','panen']];
   const tl=`<h3 class="sec">Mau catat apa?</h3><div class="eztiles">${tiles.map((t,i)=>`<button class="eztile e${i}" data-a="q" data-q="${t[2]}"><b>${t[0]}</b>${t[1]}</button>`).join('')}</div>`;
   const todo=late.slice(-4).concat(now);
-  return`${hhHome(s)}${al.map(a=>`<div class="alert ${a[0]}">${plain(a[1])}</div>`).join('')}${hero}
+  return`${hhHome(s)}${homeInstall()}${al.map(a=>`<div class="alert ${a[0]}">${plain(a[1])}</div>`).join('')}${hero}
   <h3 class="sec">📋 Kerjaan hari ini</h3>${todo.length?todo.map(e=>evEz(e,s)).join(''):'<div class="card mut">Hari ini tidak ada kerjaan khusus. Tetap lihat air di sawah, hama, dan rumput.</div>'}
   ${nxt.length?`<div class="mut sm" style="margin:2px 4px 6px">${nxt.length} kerjaan lagi dalam 7 hari ke depan — lihat tombol <b>Kerjaan</b> di bawah.</div>`:''}
   ${tl}${moneyBrief(s)}`+notesHome(s);
@@ -1623,7 +1625,7 @@ function vMoneyEz(s){
 }
 function vMenuEz(){
   const M=[['🧪','Riwayat Pupuk & Obat','Apa saja yang sudah dipakai','log'],['📷','Foto & Catatan Harian','Foto sawah dan kegiatan','journal'],['💰','Uang','Untung atau rugi','money'],['📦','Stok Barang','Pupuk, obat, benih','stock'],['🌦','Cuaca','Hujan dan panas hari ini','wx'],['🔔','Pengingat','Biar tidak lupa','rem'],['📖','Kenali Hama & Penyakit','Cara mengatasinya','guide'],['⚙️','Simpan & Pindah Data','Cadangan data, tema gelap','set'],['❓','Cara Pakai','Langkah singkat','help']];
-  return`<div class="pg"><h1>Lainnya</h1></div><div class="menuez">${M.map(m=>`<button data-a="go" data-r="${m[3]}"><b>${m[0]}</b><span><i>${m[1]}</i><small>${m[2]}</small></span></button>`).join('')}</div>
+  return`<div class="pg"><h1>Lainnya</h1></div>${installCard()}<div class="menuez">${M.map(m=>`<button data-a="go" data-r="${m[3]}"><b>${m[0]}</b><span><i>${m[1]}</i><small>${m[2]}</small></span></button>`).join('')}</div>
   <div class="card" style="margin-top:12px"><h2>Tampilan</h2><div class="mut" style="margin-bottom:8px">Sekarang: <b>Mudah</b>. Tampilan Lengkap punya grafik, kalkulator pupuk, analisa AI, dan laporan — cocok untuk yang suka hitungan.</div><button class="btn sec cta" data-a="modeSet" data-v="lengkap">🔧 Pindah ke Tampilan Lengkap</button></div>`;
 }
 function vHelpEz(){
@@ -1688,6 +1690,19 @@ function vSetEz(){
 }
 const EZV={set:vSetEz,home:vHomeEz,sched:vSchedEz,grow:vGrowEz,diag:vDiagEz,money:vMoneyEz,menu:vMenuEz,help:vHelpEz};
 const NAVL={ez:{home:'Beranda',sched:'Kerjaan',grow:'Kondisi',diag:'Padi Sakit?',menu:'Lainnya'},full:{home:'Beranda',sched:'Jadwal',grow:'Tumbuh',diag:'Diagnosa',menu:'Menu'}};
+
+/* ---- PWA: pasang ke layar utama ---- */
+let INST=null;
+const isStandalone=()=>window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;if(route==='home'||route==='menu')render()});
+window.addEventListener('appinstalled',()=>{INST=null;toast('Aplikasi terpasang ✔');render()});
+function installCard(){
+  if(isStandalone()||!/^https?:$/.test(location.protocol)||!document.querySelector('link[rel=manifest]'))return'';
+  const how=INST?`<button class="btn cta" data-a="install">📲 Pasang sekarang</button>`:isIOS()?`<div class="mut sm">Di iPhone: ketuk tombol <b>Bagikan</b> (kotak berpanah) di Safari, lalu pilih <b>Tambah ke Layar Utama</b>.</div>`:`<div class="mut sm">Di Chrome HP: ketuk menu <b>⋮</b> di pojok kanan atas, lalu pilih <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</div>`;
+  return`<div class="card pwa-only-browser"><div class="pwa"><img src="icon-192.png" alt=""><div><h2 style="margin:0">Pasang di layar utama</h2><div class="mut sm">Buka seperti aplikasi biasa, tanpa kotak alamat. Tetap bisa dipakai tanpa sinyal.</div></div></div>${how}</div>`;
+}
+function homeInstall(){let d=null;try{d=localStorage.getItem('pm-inst-x')}catch(e){}return(INST&&!d&&!isStandalone())?`<div class="card"><div class="pwa"><img src="icon-192.png" alt=""><div><b>Pasang aplikasi di layar utama</b><div class="mut sm">Lebih cepat dibuka, bisa tanpa sinyal.</div></div><button class="x" data-a="instX" aria-label="tutup">✕</button></div><button class="btn cta" data-a="install">📲 Pasang</button></div>`:''}
 
 /* =====================================================================
    FORM LAHAN, RENDER, AKSI, INISIALISASI
@@ -1773,6 +1788,8 @@ const ACT={
     const done=()=>{toast('Semua data dihapus');setTimeout(()=>location.reload(),600)};
     try{const r=indexedDB.deleteDatabase('pono-tani-db');r.onsuccess=r.onerror=r.onblocked=done}catch(e){done()}
   },
+  install(){if(!INST)return;INST.prompt();INST.userChoice.then(c=>{INST=null;if(c.outcome!=='accepted')toast('Tidak jadi dipasang');render()}).catch(()=>{})},
+  instX(){try{localStorage.setItem('pm-inst-x','1')}catch(e){}render()},
   q(el){
     const q=el.dataset.q;
     if(EZ()){
@@ -1981,3 +1998,8 @@ load();loadKeys();applyTheme();render();
 setInterval(checkReminders,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders()});
 checkReminders();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener('load',()=>!document.querySelector('link[rel=manifest]')?0:navigator.serviceWorker.register('sw.js').then(r=>{
+    r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Versi baru siap. Tutup lalu buka lagi aplikasinya.')})});
+  }).catch(()=>{}));
+}
